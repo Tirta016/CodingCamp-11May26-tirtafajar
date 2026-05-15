@@ -327,18 +327,20 @@ function renderBalance() {
  * @returns {{ Food: number, Transport: number, Fun: number }}
  */
 function computeCategoryTotals(txs) {
-  var totals = { Food: 0, Transport: 0, Fun: 0 };
+  var totals = {};
+
   if (!Array.isArray(txs)) return totals;
+
   for (var i = 0; i < txs.length; i++) {
     var tx = txs[i];
-    if (tx.category === "Food") {
-      totals.Food += tx.amount;
-    } else if (tx.category === "Transport") {
-      totals.Transport += tx.amount;
-    } else if (tx.category === "Fun") {
-      totals.Fun += tx.amount;
+
+    if (!totals[tx.category]) {
+      totals[tx.category] = 0;
     }
+
+    totals[tx.category] += tx.amount;
   }
+
   return totals;
 }
 
@@ -359,16 +361,11 @@ function renderChart() {
   var totals = computeCategoryTotals(transactions);
 
   // Filter to only categories with total > 0
-  var labels = [];
-  var data = [];
-  var allCategories = ["Food", "Transport", "Fun"];
-  for (var i = 0; i < allCategories.length; i++) {
-    var cat = allCategories[i];
-    if (totals[cat] > 0) {
-      labels.push(cat);
-      data.push(totals[cat]);
-    }
-  }
+  var labels = Object.keys(totals);
+
+  var data = labels.map(function(cat) {
+  return totals[cat];
+  });
 
   var canvas = document.getElementById("spending-chart");
   var emptyMsg = document.getElementById("chart-empty-msg");
@@ -403,7 +400,16 @@ function renderChart() {
           datasets: [
             {
               data: data,
-              backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56"]
+              backgroundColor: [
+                  "#FF6384",
+                  "#36A2EB",
+                  "#FFCE56",
+                  "#4BC0C0",
+                  "#9966FF",
+                  "#FF9F40",
+                  "#8DD17E",
+                  "#C9CBCF"
+                ]
             }
           ]
         },
